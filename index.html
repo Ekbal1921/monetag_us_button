@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monetag Click Ads</title>
+
+    <!-- Monetag SDK -->
+ <script src='//libtl.com/sdk.js' data-zone='11008419' data-sdk='show_11008419'></script>
+
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #121212;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        .box {
+            width: 100%;
+            max-width: 420px;
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #00c853;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn1 {
+            background: #00c853;
+            color: #000;
+        }
+
+        .btn2 {
+            background: #2196f3;
+            color: #fff;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .counter {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #00e676;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>Monetag Click Ads</h1>
+    <p>নিচের যেকোনো বাটনে ক্লিক করলে Ad Show হবে।</p>
+
+    <div class="buttons">
+        <button id="btn1" class="btn1" onclick="showAd()" disabled>Show Ad 1</button>
+        <button id="btn2" class="btn2" onclick="showAd()" disabled>Show Ad 2</button>
+    </div>
+
+    <div class="counter">
+        Ads Shown: <span id="count">0</span>
+    </div>
+
+    <div class="status" id="status">Loading Monetag SDK...</div>
+</div>
+
+<script>
+let adCount = 0;
+
+function setStatus(text) {
+    document.getElementById('status').textContent = text;
+}
+
+function enableButtons() {
+    document.getElementById('btn1').disabled = false;
+    document.getElementById('btn2').disabled = false;
+}
+
+// SDK লোড হয়েছে কিনা চেক করা
+function waitForSDK() {
+    let attempts = 0;
+
+    const timer = setInterval(function () {
+        attempts++;
+
+        if (typeof window.show_11008419 === 'function') {
+            clearInterval(timer);
+            enableButtons();
+            setStatus('SDK Loaded Successfully. Ready to show ads.');
+            return;
+        }
+
+        if (attempts >= 20) { // প্রায় 10 সেকেন্ড
+            clearInterval(timer);
+            setStatus('SDK not loaded. Check Zone ID or Internet connection.');
+        }
+    }, 500);
+}
+
+async function showAd() {
+    if (typeof window.show_11008419 !== 'function') {
+        setStatus('SDK is not ready yet.');
+        return;
+    }
+
+    try {
+        setStatus('Opening ad...');
+
+        // অনেক সময় Monetag function Promise return করে
+        await window.show_11008419();
+
+        adCount++;
+        document.getElementById('count').textContent = adCount;
+        setStatus('Ad displayed successfully.');
+    } catch (error) {
+        setStatus('Ad failed: ' + error.message);
+        console.error(error);
+    }
+}
+
+// পেজ লোড হলে SDK চেক শুরু
+window.addEventListener('load', waitForSDK);
+</script>
+
+</body>
+</html>
